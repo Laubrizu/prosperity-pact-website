@@ -437,17 +437,12 @@ function computeDilutionDemo(m0){
   const totalTraffic = m0.communityTraffic + m0.evergreenTraffic + m0.oneOnOneTraffic + m0.affTraffic;
   const focusedTotal = m0.communityNewRev + m0.evergreenRev + m0.oneOnOneRev + m0.affiliateRev;
 
-  const n = { community:3, evergreen:5, oneOnOne:1, affiliate:10 };
-  const totalOffers = n.community + n.evergreen + n.oneOnOne + n.affiliate;
-  const trafficPerOffer = totalTraffic / totalOffers;
-  const dilutionPenalty = 0.5; // spread focus cuts how well each offer converts
-
-  const basePrice = data.community.tiers[0].price;
-  const dComm = n.community * trafficPerOffer * (data.community.conv/100*dilutionPenalty) * basePrice;
-  const dEver = n.evergreen * trafficPerOffer * (data.evergreen.conv/100*dilutionPenalty) * data.evergreen.price;
-  const d1on1 = n.oneOnOne * trafficPerOffer * (data.oneOnOne.conv/100*dilutionPenalty) * data.oneOnOne.price;
-  const dAff = n.affiliate * trafficPerOffer * (data.affiliate.conv/100*dilutionPenalty) * affiliatePayout();
-  const dilutedTotal = dComm + dEver + d1on1 + dAff;
+  // Spreading the SAME traffic across more offers in each category doesn't change how much
+  // traffic a category gets overall, it only cuts how clearly you can promote any one offer in it,
+  // so conversion drops. Apply that penalty directly to each category's own real revenue instead of
+  // pooling traffic across categories (community visits, affiliate clicks, etc. aren't interchangeable).
+  const dilutionPenalty = 0.5;
+  const dilutedTotal = focusedTotal * dilutionPenalty;
 
   return { totalTraffic, focusedTotal, dilutedTotal };
 }
