@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebel Growth Map — Skooligans</title>
+<meta name="claude:search" content="An interactive growth map for Skool community owners, styled to match the Dream MRR Calculator (black background, white cards, gradient accent bars, Poppins font). You enter your own real traffic numbers per stream (About page visits, affiliate link clicks, booking page visits, product link clicks) plus price and conversion rate, and (for community tiers) starting members and upgrade rate between tiers. A repeat-rhythm slider compounds those real traffic numbers over 12 months if you stay consistent, rather than inventing a reach figure out of thin air. It draws a live stacked bar chart of 12 months of projected revenue with launch boosts, a donut chart of where the money actually comes from, a gap-or-overflow meter against an annual income goal, and reveals the annual total with versus without consistent repetition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --p:#f42ba6; --t:#2cb8b0; --l:#c1ff72; --red:#df1737;
+    --txt:#111827; --txt2:#374151; --txt3:#6b7280; --divd:#e5e7eb;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light;}
+  body{margin:0;font-family:'Poppins',sans-serif;background:#000;color:#fff;}
+  input,button,select,textarea{color:var(--txt);}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 60px;}
+  .hero{text-align:center;padding:34px 16px 22px;}
+  .hero img{height:54px;display:block;margin:0 auto 16px;}
+  .hero h1{font-family:'Poppins',sans-serif;font-weight:800;font-size:34px;letter-spacing:-.5px;margin:0 0 10px;
+    background:linear-gradient(135deg,#f42ba6,#a855f7,#2cb8b0,#c1ff72);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero p{margin:0;font-size:13px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;max-width:420px;margin:0 auto;}
+  .accent-line{height:2px;background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0,#c1ff72);margin-top:22px;}
+  .card{background:#fff;color:var(--txt);border-radius:20px;padding:20px;margin-top:20px;box-shadow:0 4px 24px rgba(0,0,0,0.45);border:1.5px solid rgba(255,255,255,0.08);overflow:hidden;}
+  .card .accent-bar{height:4px;margin:-20px -20px 16px;}
+  .card h2{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--txt);}
+  .card .sub{margin:0 0 16px;font-size:13px;color:var(--txt3);line-height:1.5;}
+  .seclabel{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin:0 0 6px;}
+  .callout{border-radius:10px;padding:11px 14px;font-size:12.5px;color:var(--txt2);line-height:1.5;margin-bottom:16px;}
+  .mix-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:520px){.mix-grid{grid-template-columns:1fr;}}
+  .mix-card{border:1.5px solid var(--divd);border-radius:14px;padding:14px;background:#fafafa;}
+  .mix-card.full{grid-column:1 / -1;}
+  .mix-card .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;}
+  .mix-card .label{font-size:13.5px;font-weight:700;display:flex;align-items:center;margin-bottom:8px;}
+  .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+  .fld span{font-size:11.5px;color:var(--txt3);font-weight:600;}
+  .fld input{width:100%;border:1.5px solid var(--divd);border-radius:8px;padding:9px 10px;font-size:16px;text-align:right;font-family:'Poppins',sans-serif;background:#fff;}
+  .fld input:focus{outline:none;border-color:var(--t);}
+  .computed{font-size:11.5px;color:var(--txt3);margin:2px 0 8px;font-style:italic;}
+  .computed b{color:var(--txt2);font-style:normal;}
+  .tier-row{display:flex;gap:5px;align-items:center;margin-bottom:6px;}
+  .tier-row input{border:1.5px solid var(--divd);border-radius:8px;padding:7px 5px;font-size:13px;font-family:'Poppins',sans-serif;background:#fff;}
+  .tier-row input.tname{flex:1;min-width:0;}
+  .tier-row input.tprice{width:58px;text-align:right;}
+  .tier-row input.tmembers{width:54px;text-align:right;}
+  .tier-row input.tupg{width:48px;text-align:right;}
+  .tier-row input.tchurn{width:48px;text-align:right;}
+  .tier-row .upg-dash{width:48px;text-align:center;color:var(--txt3);font-size:12px;flex-shrink:0;}
+  .tier-row .rm{border:none;background:none;color:var(--txt3);font-size:18px;cursor:pointer;width:18px;flex-shrink:0;padding:0;}
+  .tier-row .rm:disabled{opacity:.25;cursor:not-allowed;}
+  .tier-head{display:flex;gap:5px;margin-bottom:4px;font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.2px;font-weight:700;}
+  .tier-head span:first-child{flex:1;text-align:left;}
+  .tier-head span:nth-child(2){width:58px;text-align:right;}
+  .tier-head span:nth-child(3){width:54px;text-align:right;}
+  .tier-head span:nth-child(4){width:48px;text-align:right;}
+  .tier-head span:nth-child(5){width:48px;text-align:right;}
+  .tier-head span:nth-child(6){width:18px;}
+  .block-total{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--divd);text-align:center;}
+  .block-total .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);}
+  .block-total .amt{font-size:28px;font-weight:800;color:var(--txt);margin-top:3px;}
+  @media(max-width:420px){
+    .tier-row{flex-wrap:wrap;}
+    .tier-row input.tname{flex:1 1 100%;margin-bottom:4px;}
+    .tier-head{flex-wrap:wrap;}
+    .tier-head span:first-child{flex:1 1 100%;margin-bottom:2px;}
+  }
+  .slider-row{display:flex;align-items:center;gap:12px;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--p);height:6px;}
+  .slider-val{font-size:14px;font-weight:700;min-width:84px;text-align:right;color:var(--p);}
+  .growth-line{font-size:13px;font-weight:700;color:var(--t);margin-top:10px;}
+  .growth-line span{color:var(--txt3);font-weight:400;}
+  .months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px;}
+  @media(max-width:420px){.months{grid-template-columns:repeat(4,1fr);}}
+  .month-btn{border:1.5px solid var(--divd);border-radius:999px;padding:8px 4px;font-size:12px;font-weight:700;background:#fff;color:var(--txt2);cursor:pointer;text-align:center;transition:all .15s;font-family:'Poppins',sans-serif;}
+  .month-btn.on{background:var(--p);border-color:var(--p);color:#fff;}
+  .month-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .launch-hint{font-size:12px;color:var(--txt3);margin:-6px 0 14px;}
+  .repeat-strip{display:flex;justify-content:space-between;margin-top:8px;}
+  .repeat-dot{width:10px;height:10px;border-radius:50%;background:var(--divd);transition:all .2s;}
+  .repeat-dot.active{background:var(--l);box-shadow:0 0 0 3px rgba(193,255,114,.35);}
+  .reveal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+  @media(max-width:480px){.reveal{grid-template-columns:1fr;}}
+  .reveal-box{border-radius:14px;padding:16px;text-align:center;}
+  .reveal-box.low{background:#f3f4f6;}
+  .reveal-box.high{background:linear-gradient(135deg,rgba(244,43,166,.12),rgba(44,184,176,.12));border:1.5px solid var(--p);}
+  .reveal-box .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--txt3);}
+  .reveal-box.high .tag{color:var(--p);}
+  .reveal-box .num{font-size:28px;font-weight:800;margin-top:6px;color:var(--txt2);}
+  .reveal-box.high .num{font-size:38px;background:linear-gradient(135deg,#f42ba6,#a855f7,#2cb8b0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .delta{margin-top:14px;text-align:center;background:#000;color:#fff;border-radius:12px;padding:18px;}
+  .delta .big{font-size:36px;font-weight:800;background:linear-gradient(135deg,#c1ff72,#2cb8b0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .delta .small{font-size:13px;opacity:.75;margin-top:4px;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--txt3);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+  .donut{width:170px;height:170px;border-radius:50%;flex-shrink:0;position:relative;margin:0 auto;}
+  .donut::after{content:'';position:absolute;inset:27%;background:#fff;border-radius:50%;z-index:0;}
+  .donut-total{position:absolute;inset:27%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .donut-total .amt{font-size:16px;font-weight:800;color:var(--txt);line-height:1.15;}
+  .donut-total .lbl{font-size:8px;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+  .donut-legend{flex:1;min-width:200px;}
+  .donut-legend .lg-row{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--divd);}
+  .donut-legend .lg-row:last-child{border-bottom:none;}
+  .donut-legend .lg-dot{width:11px;height:11px;border-radius:4px;flex-shrink:0;}
+  .donut-legend .lg-name{flex:1;color:var(--txt2);font-weight:600;}
+  .donut-legend .lg-amt{font-weight:700;color:var(--txt);}
+  .donut-legend .lg-pct{color:var(--txt3);font-size:12px;width:50px;text-align:right;}
+  .goal-fld{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+  .goal-fld span{font-size:13px;color:var(--txt2);font-weight:700;}
+  .goal-fld input{flex:1;border:1.5px solid var(--divd);border-radius:8px;padding:8px 10px;font-size:15px;font-weight:700;text-align:right;font-family:'Poppins',sans-serif;}
+  .meter-track{position:relative;background:#f1f1f1;border-radius:8px;height:22px;overflow:visible;}
+  .meter-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#f42ba6,#2cb8b0);}
+  .meter-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--txt);}
+  .goal-result{margin-top:12px;text-align:center;border-radius:12px;padding:16px;}
+  .goal-result .big{font-size:30px;font-weight:800;}
+  .goal-result .small{font-size:12px;margin-top:4px;}
+  .goal-result.over{background:rgba(193,255,114,.25);}
+  .goal-result.over .big{color:#3b7a00;}
+  .goal-result.under{background:#f3f4f6;}
+  .goal-result.under .big{color:var(--txt2);}
+  footer{text-align:center;font-size:12px;color:#4b5563;margin-top:28px;padding-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img src="growth-map-logo.webp" alt="Skooligans">
+  <h1>REBEL GROWTH MAP</h1>
+  <p>Boring to you. Brand new to them. Repeat it anyway.</p>
+  <div class="accent-line"></div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#2cb8b0,#c1ff72)"></div>
+    <h2>Your mix</h2>
+    <p class="sub">Start here. From Day 3: one community (with its tiers), one evergreen product, one 1:1 offer, one affiliate. Each one runs on its own real traffic number — pull these from your actual stats.</p>
+    <div class="callout" style="background:rgba(193,255,114,.12);border-left:3px solid var(--l);">
+      These 4 numbers below are real: your About page visits, your affiliate link clicks, your booking page visits, your product link clicks. Add a 5th or 6th offer and you're not getting new traffic — you're just carving up these same numbers into smaller slices, so each one converts less.
+    </div>
+    <div class="mix-grid" id="mixGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#f42ba6,#a855f7)"></div>
+    <h2>Your repeat rhythm</h2>
+    <p class="sub">How often you repeat your core message. This doesn't invent traffic out of nowhere — it compounds the real numbers you entered above for each stream, if you actually keep showing up.</p>
+    <div class="slider-row">
+      <input type="range" id="repeatSlider" min="0" max="7" value="3" step="1">
+      <div class="slider-val" id="repeatVal">3×/week</div>
+    </div>
+    <div class="repeat-strip" id="repeatStrip"></div>
+    <div class="growth-line" id="growthLine"></div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#f42ba6,#2cb8b0)"></div>
+    <h2>Your launches</h2>
+    <p class="sub">Pick up to 3 months for a planned launch push.</p>
+    <div class="months" id="monthsGrid"></div>
+    <div class="launch-hint" id="launchHint">0 of 3 months selected</div>
+    <div class="slider-row">
+      <input type="range" id="boostSlider" min="2" max="6" value="3" step="0.5">
+      <div class="slider-val" id="boostVal">3.0× boost</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#c1ff72,#2cb8b0)"></div>
+    <h2>Your year, mapped</h2>
+    <p class="sub">Each bar is a month. Steady color = your floor. Glow on top = a launch.</p>
+    <svg id="chart" width="100%" viewBox="0 0 680 300" role="img" aria-label="Monthly revenue projection chart"></svg>
+    <div class="legend">
+      <span><i style="background:#c1ff72"></i>Community</span>
+      <span><i style="background:#2cb8b0"></i>Evergreen</span>
+      <span><i style="background:#f42ba6"></i>1:1 sessions</span>
+      <span><i style="background:#9ca3af"></i>Affiliate</span>
+      <span><i style="background:#111827"></i>Launch boost</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#a855f7,#f42ba6)"></div>
+    <h2>Where it actually comes from</h2>
+    <p class="sub">Annual subtotal per stream.</p>
+    <div class="donut-wrap">
+      <div class="donut" id="donut"><div class="donut-total" id="donutTotal"></div></div>
+      <div class="donut-legend" id="donutLegend"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0)"></div>
+    <h2>Your annual goal</h2>
+    <p class="sub">Your Dream Income 2027 target. See the gap, or the overflow.</p>
+    <div class="goal-fld"><span>Goal $/yr</span><input type="number" min="0" step="1000" value="120000" id="goalInput"></div>
+    <div class="meter-track"><div class="meter-fill" id="meterFill"></div><div class="meter-mark" id="meterMark"></div></div>
+    <div class="goal-result" id="goalResult">
+      <div class="big" id="goalBig">—</div>
+      <div class="small" id="goalSmall"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#111827,#374151)"></div>
+    <h2>The reveal</h2>
+    <p class="sub">Same mix. Same launches. Only the repetition changes.</p>
+    <div class="reveal">
+      <div class="reveal-box low">
+        <div class="tag">Launches only, no rhythm</div>
+        <div class="num" id="totalLow">$0</div>
+      </div>
+      <div class="reveal-box high">
+        <div class="tag">With your rhythm</div>
+        <div class="num" id="totalHigh">$0</div>
+      </div>
+    </div>
+    <div class="delta">
+      <div class="big" id="deltaBig">+$0</div>
+      <div class="small" id="deltaSmall">more, just from staying consistent</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:linear-gradient(to right,#df1737,#c1ff72)"></div>
+    <h2>Why focus wins</h2>
+    <p class="sub">Same total traffic, two different bets. Spread it across way more offers and your conversion rate drops too — nobody promotes 19 things as clearly as 1 focused mix.</p>
+    <svg id="dilutionViz" width="100%" viewBox="0 0 680 250" role="img" aria-label="Focused traffic as tall bars versus the same traffic scattered thin across many offers"></svg>
+    <div class="reveal">
+      <div class="reveal-box low">
+        <div class="tag">Spread thin: 3 communities, 10 affiliate links, 5 evergreen products, barely any 1:1</div>
+        <div class="num" id="dilutedTotal">$0</div>
+      </div>
+      <div class="reveal-box high">
+        <div class="tag">Your focused mix, above</div>
+        <div class="num" id="focusedTotal">$0</div>
+      </div>
+    </div>
+    <div class="delta">
+      <div class="big" id="dilutionDeltaBig">+$0</div>
+      <div class="small">more every month, from doing less, better</div>
+    </div>
+  </div>
+
+  <footer>Skooligans Dream MRR 2027 Challenge · Day 4</footer>
+</div>
+
+<script>
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COLORS = { evergreen:'#2cb8b0', community:'#c1ff72', oneOnOne:'#f42ba6', affiliate:'#9ca3af', launch:'#111827' };
+
+const data = {
+  community: {
+    conv: 3,
+    traffic: 200,
+    tiers: [
+      { id:1, name:'Standard', price:29, members:40, churn:5 },
+      { id:2, name:'Premium', price:79, members:10, upgradeRate:4, churn:3 },
+      { id:3, name:'VIP', price:199, members:2, upgradeRate:2, churn:1 }
+    ]
+  },
+  evergreen: { price:37, conv:2, traffic:150 },
+  oneOnOne: { price:150, conv:0.5, traffic:80 },
+  affiliate: { price:50, pct:30, conv:1.5, traffic:120 }
+};
+let launches = new Set([2,6,10]);
+
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function fmtNum(n){ return Math.round(n).toLocaleString('en-US'); }
+
+function affiliatePayout(){
+  const a = data.affiliate;
+  return a.price * a.pct / 100;
+}
+
+// ── Build UI ──────────────────────────────────
+
+function buildMixGrid(){
+  const grid = document.getElementById('mixGrid');
+  grid.innerHTML = `
+    <div class="mix-card full">
+      <div class="label"><span class="dot" style="background:${COLORS.community}"></span>Community (tiers)</div>
+      <div class="fld"><span>About page visits/mo</span><input type="number" min="0" step="1" value="${data.community.traffic}" data-s="community" data-f="traffic"></div>
+      <div class="fld"><span>New-member conv %</span><input type="number" min="0" step="0.1" value="${data.community.conv}" data-s="community" data-f="conv"></div>
+      <div class="computed" id="commConvCalc"></div>
+      <div id="tierRows"></div>
+    </div>
+    <div class="mix-card">
+      <div class="label"><span class="dot" style="background:${COLORS.evergreen}"></span>Evergreen product</div>
+      <div class="fld"><span>Product link clicks/mo</span><input type="number" min="0" step="1" value="${data.evergreen.traffic}" data-s="evergreen" data-f="traffic"></div>
+      <div class="fld"><span>Price $</span><input type="number" min="0" step="1" value="${data.evergreen.price}" data-s="evergreen" data-f="price"></div>
+      <div class="fld"><span>Conv. rate %</span><input type="number" min="0" step="0.1" value="${data.evergreen.conv}" data-s="evergreen" data-f="conv"></div>
+      <div class="computed" id="evergreenCalc"></div>
+      <div class="block-total"><div class="lbl">Evergreen MRR</div><div class="amt" id="evergreenMRR">$0</div></div>
+    </div>
+    <div class="mix-card">
+      <div class="label"><span class="dot" style="background:${COLORS.oneOnOne}"></span>1:1 session</div>
+      <div class="fld"><span>Booking page visits/mo</span><input type="number" min="0" step="1" value="${data.oneOnOne.traffic}" data-s="oneOnOne" data-f="traffic"></div>
+      <div class="fld"><span>Price $</span><input type="number" min="0" step="1" value="${data.oneOnOne.price}" data-s="oneOnOne" data-f="price"></div>
+      <div class="fld"><span>Conv. rate %</span><input type="number" min="0" step="0.1" value="${data.oneOnOne.conv}" data-s="oneOnOne" data-f="conv"></div>
+      <div class="computed" id="oneOnOneCalc"></div>
+      <div class="block-total"><div class="lbl">1:1 MRR</div><div class="amt" id="oneOnOneMRR">$0</div></div>
+    </div>
+    <div class="mix-card full" id="affCard"></div>
+  `;
+  grid.querySelectorAll('input[data-s]').forEach(inp => inp.addEventListener('input', onSimpleInput));
+  buildTierRows();
+  buildAffCard();
+}
+
+function buildTierRows(){
+  const wrap = document.getElementById('tierRows');
+  wrap.innerHTML = `
+    <div class="tier-head"><span>Tier</span><span>Price</span><span>Current mb.</span><span>Upgrade %</span><span>Churn %/mo</span><span></span></div>
+  ` + data.community.tiers.map((t,i) => `
+    <div class="tier-row" data-id="${t.id}">
+      <input class="tname" type="text" value="${t.name}" data-f="name">
+      <input class="tprice" type="number" min="0" step="1" value="${t.price}" data-f="price">
+      <input class="tmembers" type="number" min="0" step="1" value="${t.members}" data-f="members">
+      ${i===0
+        ? `<span class="upg-dash">—</span>`
+        : `<input class="tupg" type="number" min="0" step="0.5" value="${t.upgradeRate||0}" data-f="upgradeRate">`}
+      <input class="tchurn" type="number" min="0" step="0.5" value="${t.churn||0}" data-f="churn">
+      <button class="rm" ${data.community.tiers.length<=1?'disabled':''}>×</button>
+    </div>`).join('') + `<div class="computed" id="tierUpgradeCalc"></div>
+    <div class="block-total"><div class="lbl">Skool Comm MRR</div><div class="amt" id="commMRR">$0</div></div>`;
+  wrap.querySelectorAll('.tier-row').forEach(row => {
+    const id = parseInt(row.dataset.id);
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      const tier = data.community.tiers.find(t => t.id === id);
+      const f = inp.dataset.f;
+      tier[f] = f === 'name' ? inp.value : (parseFloat(inp.value) || 0);
+      render();
+    }));
+    row.querySelector('.rm').addEventListener('click', () => {
+      if (data.community.tiers.length <= 1) return;
+      data.community.tiers = data.community.tiers.filter(t => t.id !== id);
+      buildTierRows();
+      render();
+    });
+  });
+}
+
+function buildAffCard(){
+  const card = document.getElementById('affCard');
+  const a = data.affiliate;
+  card.innerHTML = `
+    <div class="label"><span class="dot" style="background:${COLORS.affiliate}"></span>Affiliate</div>
+    <div class="fld"><span>Affiliate link clicks/mo</span><input type="number" min="0" step="1" value="${a.traffic}" data-af="traffic"></div>
+    <div class="fld"><span>Product $</span><input type="number" min="0" step="1" value="${a.price}" data-af="price"></div>
+    <div class="fld"><span>Commission %</span><input type="number" min="0" step="0.5" value="${a.pct}" data-af="pct"></div>
+    <div class="computed" id="affPayoutCalc"></div>
+    <div class="fld"><span>Conv. rate %</span><input type="number" min="0" step="0.1" value="${a.conv}" data-af="conv"></div>
+    <div class="computed" id="affCalc"></div>
+    <div class="block-total"><div class="lbl">Affiliate MRR</div><div class="amt" id="affMRR">$0</div></div>
+  `;
+  card.querySelectorAll('[data-af]').forEach(inp => inp.addEventListener('input', () => {
+    a[inp.dataset.af] = parseFloat(inp.value) || 0;
+    render();
+  }));
+}
+
+function onSimpleInput(e){
+  data[e.target.dataset.s][e.target.dataset.f] = parseFloat(e.target.value) || 0;
+  render();
+}
+
+function buildMonthsGrid(){
+  const grid = document.getElementById('monthsGrid');
+  grid.innerHTML = MONTHS.map((m,i) => `<button class="month-btn" data-m="${i}">${m}</button>`).join('');
+  grid.querySelectorAll('.month-btn').forEach(btn => btn.addEventListener('click', () => {
+    const m = parseInt(btn.dataset.m);
+    if (launches.has(m)) launches.delete(m);
+    else if (launches.size < 3) launches.add(m);
+    render();
+  }));
+}
+
+function buildRepeatStrip(){
+  const strip = document.getElementById('repeatStrip');
+  strip.innerHTML = MONTHS.map(() => `<div class="repeat-dot"></div>`).join('');
+}
+
+// ── Engine ────────────────────────────────────
+
+function growthFactor(repeatVol){
+  return 1 + (repeatVol/7)*0.08;
+}
+
+function seriesFor(base, repeatVol){
+  const g = growthFactor(repeatVol);
+  const s = [];
+  for (let m=0;m<12;m++) s.push(base*Math.pow(g,m));
+  return s;
+}
+
+function splitNewJoiners(newJoiners){
+  const tiers = data.community.tiers;
+  const tierNew = new Array(tiers.length).fill(0);
+  let allocated = 0;
+  for (let i = 1; i < tiers.length; i++){
+    const n = newJoiners * (tiers[i].upgradeRate||0)/100;
+    tierNew[i] = n;
+    allocated += n;
+  }
+  tierNew[0] = Math.max(newJoiners - allocated, 0);
+  return tierNew;
+}
+
+function communityMonths(trafficSeries){
+  const tiers = data.community.tiers;
+  let working = tiers.map(t => ({ price:t.price, members:t.members }));
+  const conv = data.community.conv;
+  const out = [];
+  for (let m = 0; m < 12; m++){
+    for (let i = 0; i < tiers.length; i++){
+      working[i].members *= (1 - (tiers[i].churn||0)/100);
+    }
+    const newJoiners = trafficSeries[m] * (conv/100);
+    const tierNew = splitNewJoiners(newJoiners);
+    for (let i = 0; i < tiers.length; i++) working[i].members += tierNew[i];
+    const revenue = working.reduce((s,t) => s + t.price*t.members, 0);
+    const newRevenue = tierNew.reduce((s,n,i) => s + n*tiers[i].price, 0);
+    out.push({ revenue, newJoiners, newRevenue });
+  }
+  return out;
+}
+
+function computeDilutionDemo(m0){
+  // Fair comparison: new-sales-this-month only on both sides (not your existing paying members,
+  // who keep paying either way regardless of how you split future traffic).
+  const totalTraffic = m0.communityTraffic + m0.evergreenTraffic + m0.oneOnOneTraffic + m0.affTraffic;
+  const focusedTotal = m0.communityNewRev + m0.evergreenRev + m0.oneOnOneRev + m0.affiliateRev;
+
+  const n = { community:3, evergreen:5, oneOnOne:1, affiliate:10 };
+  const totalOffers = n.community + n.evergreen + n.oneOnOne + n.affiliate;
+  const trafficPerOffer = totalTraffic / totalOffers;
+  const dilutionPenalty = 0.5; // spread focus cuts how well each offer converts
+
+  const basePrice = data.community.tiers[0].price;
+  const dComm = n.community * trafficPerOffer * (data.community.conv/100*dilutionPenalty) * basePrice;
+  const dEver = n.evergreen * trafficPerOffer * (data.evergreen.conv/100*dilutionPenalty) * data.evergreen.price;
+  const d1on1 = n.oneOnOne * trafficPerOffer * (data.oneOnOne.conv/100*dilutionPenalty) * data.oneOnOne.price;
+  const dAff = n.affiliate * trafficPerOffer * (data.affiliate.conv/100*dilutionPenalty) * affiliatePayout();
+  const dilutedTotal = dComm + dEver + d1on1 + dAff;
+
+  return { totalTraffic, focusedTotal, dilutedTotal };
+}
+
+function drawDilutionViz(m0){
+  const streams = [
+    { label:'Community', traffic:m0.communityTraffic, rev:m0.communityNewRev, color:COLORS.community },
+    { label:'Evergreen', traffic:m0.evergreenTraffic, rev:m0.evergreenRev, color:COLORS.evergreen },
+    { label:'1:1', traffic:m0.oneOnOneTraffic, rev:m0.oneOnOneRev, color:COLORS.oneOnOne },
+    { label:'Affiliate', traffic:m0.affTraffic, rev:m0.affiliateRev, color:COLORS.affiliate }
+  ];
+  const maxTraffic = Math.max(...streams.map(s=>s.traffic), 1);
+  const scale = 150/maxTraffic;
+  const xs = [50,130,210,290];
+  let svg = '';
+
+  streams.forEach((s,i) => {
+    const h = Math.max(s.traffic*scale, 2);
+    const y = 205 - h;
+    svg += `<rect x="${xs[i]}" y="${y}" width="55" height="${h}" fill="${s.color}" rx="6"/>`;
+    svg += `<text x="${xs[i]+27}" y="${y-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">${money(s.rev)}</text>`;
+    svg += `<text x="${xs[i]+27}" y="223" text-anchor="middle" font-size="10" fill="#6b7280">${s.label}</text>`;
+  });
+  svg += `<text x="177" y="243" text-anchor="middle" font-size="10.5" font-weight="700" fill="#374151">4 focused streams, full attention</text>`;
+
+  svg += `<line x1="345" y1="30" x2="345" y2="225" stroke="#e5e7eb" stroke-width="1"/>`;
+  svg += `<text x="345" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#9ca3af">VS</text>`;
+
+  const n = { community:3, evergreen:5, oneOnOne:1, affiliate:10 };
+  const dotColors = []
+    .concat(Array(n.community).fill(COLORS.community))
+    .concat(Array(n.evergreen).fill(COLORS.evergreen))
+    .concat(Array(n.oneOnOne).fill(COLORS.oneOnOne))
+    .concat(Array(n.affiliate).fill(COLORS.affiliate));
+  dotColors.forEach((c,i) => {
+    const col = i % 5, row = Math.floor(i/5);
+    const baseX = 390 + col*55, baseY = 55 + row*45;
+    const x = baseX + Math.sin(i*12.9898)*14;
+    const y = baseY + Math.cos(i*78.233)*12;
+    svg += `<circle cx="${x}" cy="${y}" r="7" fill="${c}" opacity="0.55"/>`;
+  });
+  svg += `<text x="520" y="243" text-anchor="middle" font-size="10.5" font-weight="700" fill="#374151">Same traffic, 19 scattered offers</text>`;
+
+  document.getElementById('dilutionViz').innerHTML = svg;
+}
+
+function computeMonths(repeatVol, boost){
+  const communityTraffic = seriesFor(data.community.traffic, repeatVol);
+  const evergreenTraffic = seriesFor(data.evergreen.traffic, repeatVol);
+  const oneOnOneTraffic = seriesFor(data.oneOnOne.traffic, repeatVol);
+  const affTraffic = seriesFor(data.affiliate.traffic, repeatVol);
+  const commMonths = communityMonths(communityTraffic);
+
+  const months = [];
+  for (let m = 0; m < 12; m++){
+    const communityRev = commMonths[m].revenue;
+    const evergreenSales = evergreenTraffic[m]*(data.evergreen.conv/100);
+    const evergreenRev = evergreenSales*data.evergreen.price;
+    const oneOnOneSales = oneOnOneTraffic[m]*(data.oneOnOne.conv/100);
+    const oneOnOneRev = oneOnOneSales*data.oneOnOne.price;
+    const affSales = affTraffic[m]*(data.affiliate.conv/100);
+    const affRev = affSales*affiliatePayout();
+    const floor = evergreenRev + communityRev;
+    const isLaunch = launches.has(m);
+    const launchExtra = isLaunch ? floor * (boost - 1) : 0;
+    months.push({
+      evergreenRev, communityRev, oneOnOneRev, affiliateRev: affRev, launchExtra, isLaunch,
+      communityTraffic: communityTraffic[m], evergreenTraffic: evergreenTraffic[m],
+      oneOnOneTraffic: oneOnOneTraffic[m], affTraffic: affTraffic[m],
+      newJoiners: commMonths[m].newJoiners, communityNewRev: commMonths[m].newRevenue,
+      evergreenSales, oneOnOneSales, affSales,
+      total: evergreenRev+communityRev+oneOnOneRev+affRev+launchExtra
+    });
+  }
+  return months;
+}
+
+// ── Chart ─────────────────────────────────────
+
+function drawChart(months){
+  const svg = document.getElementById('chart');
+  const maxTotal = Math.max(...months.map(m=>m.total), 1);
+  const chartH = 220, baseY = 250, barW = 38, gap = (680 - 2*30 - 12*barW) / 11;
+  let x = 30;
+  let svgContent = '';
+  months.forEach((m, i) => {
+    const scale = chartH / maxTotal;
+    let y = baseY;
+    const segs = [
+      { v: m.affiliateRev, c: COLORS.affiliate },
+      { v: m.oneOnOneRev, c: COLORS.oneOnOne },
+      { v: m.communityRev, c: COLORS.community },
+      { v: m.evergreenRev, c: COLORS.evergreen }
+    ];
+    segs.forEach(seg => {
+      const h = seg.v * scale;
+      y -= h;
+      svgContent += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${seg.c}" rx="2"/>`;
+    });
+    if (m.launchExtra > 0){
+      const h = m.launchExtra * scale;
+      y -= h;
+      svgContent += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${COLORS.launch}" opacity="0.85" rx="2"/>`;
+      svgContent += `<text x="${x+barW/2}" y="${y-6}" text-anchor="middle" font-size="13">🚀</text>`;
+    }
+    svgContent += `<text x="${x+barW/2}" y="268" text-anchor="middle" font-size="11" fill="#6b7280">${MONTHS[i]}</text>`;
+    x += barW + gap;
+  });
+  svgContent += `<line x1="30" y1="250" x2="650" y2="250" stroke="#e5e7eb" stroke-width="1"/>`;
+  svg.innerHTML = svgContent;
+}
+
+function drawDonut(months){
+  const annual = {
+    community: months.reduce((a,m)=>a+m.communityRev,0),
+    evergreen: months.reduce((a,m)=>a+m.evergreenRev,0),
+    oneOnOne: months.reduce((a,m)=>a+m.oneOnOneRev,0),
+    affiliate: months.reduce((a,m)=>a+m.affiliateRev,0),
+    launch: months.reduce((a,m)=>a+m.launchExtra,0)
+  };
+  const labels = { community:'Community', evergreen:'Evergreen', oneOnOne:'1:1 sessions', affiliate:'Affiliate', launch:'Launch boosts' };
+  const colors = { community:COLORS.community, evergreen:COLORS.evergreen, oneOnOne:COLORS.oneOnOne, affiliate:COLORS.affiliate, launch:COLORS.launch };
+  const total = Object.values(annual).reduce((a,v)=>a+v,0) || 1;
+  const rows = Object.keys(annual).sort((a,b)=>annual[b]-annual[a]);
+
+  let cum = 0;
+  const stops = rows.map(k => {
+    const start = cum/total*360;
+    cum += annual[k];
+    const end = cum/total*360;
+    return `${colors[k]} ${start}deg ${end}deg`;
+  }).join(', ');
+  document.getElementById('donut').style.background = `conic-gradient(${stops})`;
+  document.getElementById('donutTotal').innerHTML = '<div class="amt">' + money(total) + '</div><div class="lbl">per year</div>';
+
+  document.getElementById('donutLegend').innerHTML = rows.map(k => {
+    const pct = Math.round((annual[k]/total)*100);
+    return `<div class="lg-row">
+      <span class="lg-dot" style="background:${colors[k]}"></span>
+      <span class="lg-name">${labels[k]}</span>
+      <span class="lg-amt">${money(annual[k])}</span>
+      <span class="lg-pct">(${pct}%)</span>
+    </div>`;
+  }).join('');
+  return total;
+}
+
+// ── Render ────────────────────────────────────
+
+function render(){
+  const repeatVol = parseInt(document.getElementById('repeatSlider').value);
+  const boost = parseFloat(document.getElementById('boostSlider').value);
+  document.getElementById('repeatVal').textContent = repeatVol + '×/week';
+  document.getElementById('boostVal').textContent = boost.toFixed(1) + '× boost';
+  document.getElementById('launchHint').textContent = launches.size + ' of 3 months selected';
+
+  document.querySelectorAll('.month-btn').forEach(btn => {
+    const m = parseInt(btn.dataset.m);
+    btn.classList.toggle('on', launches.has(m));
+    btn.disabled = !launches.has(m) && launches.size >= 3;
+  });
+
+  document.querySelectorAll('.repeat-dot').forEach((dot,i) => {
+    dot.classList.toggle('active', i < repeatVol);
+  });
+
+  const monthsHigh = computeMonths(repeatVol, boost);
+  const monthsLow = computeMonths(0, boost);
+  const m0 = monthsHigh[0];
+
+  const growthPct = Math.round((Math.pow(growthFactor(repeatVol),11)-1)*100);
+  document.getElementById('growthLine').innerHTML = growthPct > 0
+    ? '+' + growthPct + '% more traffic across every stream below by December <span>· just from staying this consistent</span>'
+    : 'No repetition, no compounding <span>· the traffic numbers below stay flat all year</span>';
+
+  document.getElementById('commConvCalc').innerHTML =
+    fmtNum(m0.communityTraffic) + ' visits/mo → <b>≈' + fmtNum(m0.newJoiners) + ' expected new members/mo</b>';
+
+  const tierNew = splitNewJoiners(m0.newJoiners);
+  const tierCalcParts = data.community.tiers.map((t,i) =>
+    t.name + ' <b>≈' + (Math.round(tierNew[i]*10)/10) + '/mo</b>' + (i>0 ? ' (' + (t.upgradeRate||0) + '% of new)' : ' (the rest)')
+  );
+  document.getElementById('tierUpgradeCalc').innerHTML =
+    fmtNum(m0.newJoiners) + ' new members/mo split: ' + tierCalcParts.join(' · ');
+  document.getElementById('commMRR').textContent = money(m0.communityRev);
+  document.getElementById('evergreenCalc').innerHTML =
+    fmtNum(m0.evergreenTraffic) + ' clicks → <b>' + (Math.round(m0.evergreenSales*10)/10) + ' sales/mo</b>';
+  document.getElementById('evergreenMRR').textContent = money(m0.evergreenRev);
+  document.getElementById('oneOnOneCalc').innerHTML =
+    fmtNum(m0.oneOnOneTraffic) + ' visits → <b>' + (Math.round(m0.oneOnOneSales*10)/10) + ' sales/mo</b>';
+  document.getElementById('oneOnOneMRR').textContent = money(m0.oneOnOneRev);
+  document.getElementById('affCalc').innerHTML =
+    fmtNum(m0.affTraffic) + ' clicks → <b>' + (Math.round(m0.affSales*10)/10) + ' sales/mo</b>';
+  document.getElementById('affMRR').textContent = money(m0.affiliateRev);
+  document.getElementById('affPayoutCalc').textContent = '= ' + money(affiliatePayout()) + ' / sale';
+
+  drawChart(monthsHigh);
+  const totalHigh = drawDonut(monthsHigh);
+  const totalLow = monthsLow.reduce((a,m)=>a+m.total,0);
+  const delta = totalHigh - totalLow;
+  const pct = totalLow > 0 ? Math.round((delta/totalLow)*100) : 0;
+
+  document.getElementById('totalLow').textContent = money(totalLow);
+  document.getElementById('totalHigh').textContent = money(totalHigh);
+  document.getElementById('deltaBig').textContent = '+' + money(delta) + (totalLow>0 ? ' (+' + pct + '%)' : '');
+  document.getElementById('deltaSmall').textContent = 'more this year, just from staying consistent with the same mix and the same launches';
+
+  const goal = parseFloat(document.getElementById('goalInput').value) || 0;
+  const span = Math.max(totalHigh, goal) * 1.08 || 1;
+  const fillPct = Math.min((totalHigh/span)*100, 100);
+  const markPct = Math.min((goal/span)*100, 100);
+  document.getElementById('meterFill').style.width = fillPct + '%';
+  document.getElementById('meterMark').style.left = markPct + '%';
+  const goalResult = document.getElementById('goalResult');
+  if (totalHigh >= goal && goal > 0){
+    goalResult.className = 'goal-result over';
+    document.getElementById('goalBig').textContent = '+' + money(totalHigh-goal) + ' over goal';
+    document.getElementById('goalSmall').textContent = 'your mix clears your Dream Income target';
+  } else {
+    goalResult.className = 'goal-result under';
+    document.getElementById('goalBig').textContent = money(Math.max(goal-totalHigh,0)) + ' short';
+    document.getElementById('goalSmall').textContent = 'the gap between your mix and your goal';
+  }
+
+  const dilution = computeDilutionDemo(m0);
+  drawDilutionViz(m0);
+  document.getElementById('dilutedTotal').textContent = money(dilution.dilutedTotal) + '/mo';
+  document.getElementById('focusedTotal').textContent = money(dilution.focusedTotal) + '/mo';
+  const dDelta = dilution.focusedTotal - dilution.dilutedTotal;
+  const dPct = dilution.dilutedTotal > 0 ? Math.round((dDelta/dilution.dilutedTotal)*100) : 0;
+  document.getElementById('dilutionDeltaBig').textContent = '+' + money(dDelta) + '/mo' + (dilution.dilutedTotal>0 ? ' (+' + dPct + '%)' : '');
+}
+
+buildMixGrid();
+buildMonthsGrid();
+buildRepeatStrip();
+document.getElementById('repeatSlider').addEventListener('input', render);
+document.getElementById('boostSlider').addEventListener('input', render);
+document.getElementById('goalInput').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
