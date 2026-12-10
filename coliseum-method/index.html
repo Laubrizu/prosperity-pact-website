@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coliseum Method — Skooligans</title>
+<meta name="claude:search" content="An interactive worksheet for the Skooligans Dream MRR 2027 Challenge, Day 5, The Coliseum Method. You fill in your one product/offer and 3 to 5 client avatars (crowds) with pain, desire, tone, objections, etc. The page live-renders a full campaign-brief document with your real answers, plus blank Infinite Hook Bank style door tables and a Battle Cry message matrix left blank for your AI to fill in afterward, plus ready-to-paste AI instructions. Download PDF (browser print) or Download MD (plain text file) to hand the whole thing to your own AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --p:#f42ba6; --t:#2cb8b0; --l:#c1ff72; --pur:#a855f7; --red:#df1737;
+    --txt:#111827; --txt2:#374151; --txt3:#6b7280; --divd:#e5e7eb;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light;}
+  body{margin:0;font-family:'Poppins',sans-serif;background:#000;color:#fff;}
+  input,button,select,textarea{color:var(--txt);font-family:'Poppins',sans-serif;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 60px;}
+  .hero{text-align:center;padding:34px 16px 22px;}
+  .hero h1{font-weight:800;font-size:32px;letter-spacing:-.5px;margin:0 0 8px;
+    background:linear-gradient(135deg,#f42ba6,#a855f7,#2cb8b0,#c1ff72);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero .sub{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--pur);}
+  .hero p{margin:0;font-size:12px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;}
+  .accent-line{height:2px;background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0,#c1ff72);margin-top:22px;}
+
+  .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(0,0,0,.95);border-bottom:1px solid #1a1a2e;}
+  .topbar .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .topbar .name{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#fff;}
+  .topbar .name img{height:26px;display:block;}
+  .topbar .btns{display:flex;gap:8px;}
+  .btn{border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--t);background:transparent;color:var(--t);transition:transform .15s;}
+  .btn:hover{transform:scale(1.04);}
+  .btn.solid{background:var(--pur);border-color:var(--pur);color:#fff;}
+
+  .card{background:#fff;color:var(--txt);border-radius:20px;padding:20px;margin-top:20px;box-shadow:0 4px 24px rgba(0,0,0,0.45);border:1.5px solid rgba(255,255,255,0.08);}
+  .card .accent-bar{height:4px;margin:-20px -20px 16px;border-radius:20px 20px 0 0;}
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--txt);}
+  .card .kick{font-size:10.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin:0 0 2px;}
+  .card .sub{margin:0 0 16px;font-size:12.5px;color:var(--txt3);line-height:1.5;}
+
+  .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .fld span.lbl{font-size:12px;color:var(--txt);font-weight:700;}
+  .fld span.hint{font-size:10.5px;color:var(--txt3);font-style:italic;margin-top:-3px;}
+  .fld input, .fld textarea{width:100%;border:1.5px solid var(--divd);border-radius:8px;padding:9px 10px;font-size:14px;font-family:'Poppins',sans-serif;background:#fff;resize:vertical;}
+  .fld input:focus, .fld textarea:focus{outline:none;border-color:var(--t);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}}
+
+  .crowd{border:1.5px solid var(--divd);border-radius:14px;padding:14px;background:#fafafa;margin-bottom:14px;}
+  .crowd .chead{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .crowd .chead input{flex:1;font-weight:700;}
+  .crowd .chead .rm{border:none;background:none;color:var(--txt3);font-size:18px;cursor:pointer;padding:0 4px;}
+  .addbtn{width:100%;border:2px dashed var(--divd);background:none;border-radius:12px;padding:12px;font-weight:700;font-size:13px;color:var(--txt3);cursor:pointer;}
+  .addbtn:hover{border-color:var(--pur);color:var(--pur);}
+
+  .doc{display:none;}
+  .doc h1{font-size:26px;margin:0 0 2px;}
+  .doc .dsub{color:var(--p);font-weight:700;margin:0 0 18px;}
+  .doc h2{font-size:16px;margin:22px 0 4px;color:var(--pur);}
+  .doc h3{font-size:14px;margin:14px 0 4px;}
+  .doc p{font-size:12.5px;line-height:1.6;color:var(--txt2);margin:4px 0;}
+  .doc .fillval{white-space:pre-wrap;}
+  .doc .empty{color:#b91c1c;font-style:italic;}
+  .doc table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:10.5px;}
+  .doc table th{background:var(--txt);color:#fff;padding:6px;text-align:left;}
+  .doc table td{border:1px solid var(--divd);padding:8px 6px;vertical-align:top;min-width:70px;}
+  .doc table td.rl{background:#f3f4f6;font-weight:700;white-space:nowrap;}
+  .doc blockquote{background:#f3f4f6;border-left:4px solid var(--l);margin:10px 0;padding:10px 14px;font-size:11.5px;font-style:italic;color:var(--txt2);}
+  .doc hr{border:none;border-top:1.5px solid var(--divd);margin:18px 0;}
+
+  @media print{
+    body{background:#fff;}
+    .topbar, .noprint{display:none !important;}
+    .wrap{max-width:none;padding:0 24px;}
+    .card{display:none;}
+    .hero{display:none;}
+    .doc{display:block !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar noprint">
+  <div class="in">
+    <a class="name" href="https://www.skool.com/skooligans" style="text-decoration:none;">
+      <img src="growth-map-logo.webp" alt="Skooligans">
+      The Coliseum Method
+    </a>
+    <div class="btns">
+      <button class="btn" onclick="downloadMD()">⬇ Download MD</button>
+      <button class="btn solid" onclick="window.print()">⬇ Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>THE COLISEUM METHOD</h1>
+    <p class="sub" style="color:#f42ba6;">Build Your Arena</p>
+    <p>One product &middot; Every door</p>
+    <div class="accent-line"></div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="card noprint">
+    <div class="accent-bar" style="background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0,#c1ff72);"></div>
+    <p class="kick">How it works</p>
+    <h2>Fill it in, hand it off, get your doors</h2>
+    <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--txt2);line-height:1.9;">
+      <li>Fill in <b>Part 1</b> (your one offer) and <b>Part 2</b> (3 to 5 crowds) below.</li>
+      <li>Hit <b>Download PDF</b> or <b>Download MD</b>, your real answers come with it.</li>
+      <li>Upload that file (or paste the MD) into your favorite AI, ChatGPT, Claude, whichever you use.</li>
+      <li>Paste the <b>AI prompt</b> below as your message, right after it.</li>
+      <li>Your AI asks you 2 to 3 questions on anything thin, then writes your full <b>100 Doors</b> grid and <b>Battle Cry</b> message for every crowd.</li>
+    </ol>
+  </div>
+
+  <!-- PART 1 -->
+  <div class="card">
+    <div class="accent-bar" style="background:var(--l);"></div>
+    <p class="kick">Part 1</p>
+    <h2>The Star of the Show</h2>
+    <p class="sub">The one product this whole brief builds doors into. Don't change it here, if it's not locked in yet, go back to Day 3 first.</p>
+
+    <div class="fld"><span class="lbl">What is it, exactly?</span>
+      <textarea rows="2" oninput="o.what=this.value;render()"></textarea></div>
+    <div class="grid2">
+      <div class="fld"><span class="lbl">Price</span>
+        <input oninput="o.price=this.value;render()"></div>
+      <div class="fld"><span class="lbl">Your natural voice</span><span class="hint">casual, blunt, warm, dry, no-fluff...</span>
+        <input oninput="o.voice=this.value;render()"></div>
+    </div>
+    <div class="fld"><span class="lbl">What does it actually deliver or change for the buyer?</span>
+      <textarea rows="2" oninput="o.delivers=this.value;render()"></textarea></div>
+    <div class="fld"><span class="lbl">Why you</span><span class="hint">the real proof, a result, a number, a story, not a claim</span>
+      <textarea rows="2" oninput="o.whyYou=this.value;render()"></textarea></div>
+    <div class="fld"><span class="lbl">What they get</span><span class="hint">the actual benefit in one sentence, not the feature</span>
+      <textarea rows="2" oninput="o.whatTheyGet=this.value;render()"></textarea></div>
+    <div class="fld"><span class="lbl">Why not somewhere else</span><span class="hint">what you do differently from the obvious alternatives</span>
+      <textarea rows="2" oninput="o.whyNot=this.value;render()"></textarea></div>
+    <div class="fld"><span class="lbl">Why today</span><span class="hint">a real deadline, cohort or limited spot, leave blank if there's no honest one</span>
+      <input oninput="o.whyToday=this.value;render()"></div>
+    <div class="fld"><span class="lbl">Words you never want to use</span>
+      <input oninput="o.neverSay=this.value;render()"></div>
+  </div>
+
+  <!-- PART 2 -->
+  <div class="card">
+    <div class="accent-bar" style="background:var(--p);"></div>
+    <p class="kick">Part 2</p>
+    <h2>Who's in Your Stands</h2>
+    <p class="sub">Build 3 to 5 crowds. Split them by how bad it already hurts, or what they're really chasing, not demographics.</p>
+    <div id="crowds-form"></div>
+    <button class="addbtn" onclick="addCrowd()">+ Add another crowd</button>
+  </div>
+
+  <!-- PART 3/4 preview -->
+  <div class="card">
+    <div class="accent-bar" style="background:var(--t);"></div>
+    <p class="kick">Parts 3 &amp; 4</p>
+    <h2>Your 100 Doors &amp; your Battle Cry</h2>
+    <p class="sub">Your download includes a blank 5-row &times; 4-column Doors table per crowd (Dread / Desire / Belief / Belonging, across Hasn't noticed &rarr; Ready to walk in), plus a Battle Cry message template per crowd. Your AI fills both in, using Part 1 and 2 above, and the prompt below.</p>
+  </div>
+
+  <!-- PART 5: AI prompt, visible -->
+  <div class="card">
+    <div class="accent-bar" style="background:var(--pur);"></div>
+    <p class="kick">Part 5</p>
+    <h2>Feed this to your AI</h2>
+    <p class="sub">This exact prompt comes included in your download, right after your Part 1 and Part 2 answers. Paste it as your first message to your AI.</p>
+    <div id="ai-prompt-box" style="background:#f3f4f6;border-left:4px solid var(--l);border-radius:8px;padding:14px 16px;font-size:12.5px;line-height:1.7;color:var(--txt2);font-style:italic;">
+      I'm using the Coliseum Method: one product, every door. Above is my offer and the crowds in my stands. First, push back with 2 to 3 questions on anything that's thin or vague, especially the objections, the blind spots, and what they'd say to themselves. Once you've got what you need, build Part 3 for each crowd: 5 rows (hasn't noticed, feels it, hunting for fixes, knows you exist, ready to walk in) by 4 columns (dread, desire, belief, belonging), one door under 15 words per box, written for that exact scene, not a general crowd. Only "ready to walk in" gets real urgency, and only if I actually gave you one. Then build one Battle Cry per crowd for Part 4: the door they walk through, why you, your proof, what they get, why not somewhere else, why today, and the push. Never touch my product, my price, or what it delivers, only the door changes. Match each crowd's tone exactly as I described it. Don't invent proof, numbers, or deadlines I didn't give you.
+    </div>
+    <button class="btn noprint" style="margin-top:12px;" onclick="copyPrompt(this)">📋 Copy prompt</button>
+  </div>
+</div>
+
+<!-- PRINT / EXPORT DOCUMENT (hidden on screen, shown on print) -->
+<div class="wrap doc" id="brief-doc">
+  <h1>THE COLISEUM METHOD</h1>
+  <p class="dsub">Build Your Arena &middot; One product, every door</p>
+  <p style="font-size:10.5px;color:#9ca3af;">Skooligans Dream MRR 2027 Challenge — Day 5</p>
+  <hr>
+
+  <h2>Part 1 — The Star of the Show</h2>
+  <div id="doc-part1"></div>
+
+  <hr>
+  <h2>Part 2 — Who's in Your Stands</h2>
+  <div id="doc-part2"></div>
+
+  <hr>
+  <h2>Part 3 — Your 100 Doors</h2>
+  <p>One door per box, under 15 words each, written straight into that crowd's scene. Your AI fills this in once Part 1 and 2 above are complete.</p>
+  <div id="doc-part3"></div>
+
+  <hr>
+  <h2>Part 4 — Your Battle Cry</h2>
+  <p>One full message per crowd. Your AI fills this in too.</p>
+  <div id="doc-part4"></div>
+
+  <hr>
+  <h2>Part 5 — Feed This to Your AI</h2>
+  <p>Paste this as your message, right after the Part 1 and Part 2 answers above:</p>
+  <blockquote>I'm using the Coliseum Method: one product, every door. Above is my offer and the crowds in my stands. First, push back with 2 to 3 questions on anything that's thin or vague, especially the objections, the blind spots, and what they'd say to themselves. Once you've got what you need, build Part 3 for each crowd: 5 rows (hasn't noticed, feels it, hunting for fixes, knows you exist, ready to walk in) by 4 columns (dread, desire, belief, belonging), one door under 15 words per box, written for that exact scene, not a general crowd. Only "ready to walk in" gets real urgency, and only if I actually gave you one. Then build one Battle Cry per crowd for Part 4: the door they walk through, why you, your proof, what they get, why not somewhere else, why today, and the push. Never touch my product, my price, or what it delivers, only the door changes. Match each crowd's tone exactly as I described it. Don't invent proof, numbers, or deadlines I didn't give you.</blockquote>
+
+  <hr>
+  <h2>Part 6 — Prove you did it</h2>
+  <p>Share one full crowd from Part 2, or your favorite door from Part 3, in the Challenge feed.</p>
+  <p style="font-weight:700;">Let's go rebel!</p>
+</div>
+
+<script>
+let o = {what:'',price:'',delivers:'',whyYou:'',whatTheyGet:'',whyNot:'',whyToday:'',voice:'',neverSay:''};
+let crowds = [newCrowd(), newCrowd(), newCrowd()];
+
+function newCrowd(){
+  return {name:'',scene:'',head11pm:'',itch:'',chase:'',arc:'',belief:'',blindspot:'',objections:'',fear:'',comparison:'',dialogue:'',tone:''};
+}
+
+function addCrowd(){
+  if(crowds.length>=5) return;
+  crowds.push(newCrowd());
+  renderForm(); render();
+}
+function removeCrowd(i){
+  if(crowds.length<=1) return;
+  crowds.splice(i,1);
+  renderForm(); render();
+}
+
+function fld(label, hint, key, idx, multiline){
+  const val = (idx===undefined ? o[key] : crowds[idx][key]) || '';
+  const id = (idx===undefined?'o_':'c'+idx+'_')+key;
+  const updater = idx===undefined
+    ? `o.${key}=this.value;render()`
+    : `crowds[${idx}].${key}=this.value;render()`;
+  const esc = val.replace(/"/g,'&quot;');
+  const tag = multiline
+    ? `<textarea rows="2" oninput="${updater}">${val.replace(/</g,'&lt;')}</textarea>`
+    : `<input value="${esc}" oninput="${updater}">`;
+  return `<div class="fld"><span class="lbl">${label}</span>${hint?`<span class="hint">${hint}</span>`:''}${tag}</div>`;
+}
+
+function renderForm(){
+  let html = '';
+  crowds.forEach((c, i) => {
+    html += `<div class="crowd">
+      <div class="chead">
+        <span style="font-weight:700;">Crowd ${i+1} — The</span>
+        <input placeholder="name the tension..." value="${(c.name||'').replace(/"/g,'&quot;')}" oninput="crowds[${i}].name=this.value;render()">
+        <button class="rm" onclick="removeCrowd(${i})" ${crowds.length<=1?'disabled':''}>✕</button>
+      </div>
+      ${fld('Where they are right now','one real scene, not a generic description','scene',i,true)}
+      ${fld("What's in their head at 11pm",null,'head11pm',i,true)}
+      ${fld('The itch','their actual problem','itch',i)}
+      ${fld('The chase',"what they're actually running toward",'chase',i)}
+      ${fld('Their arc','what they feel now, what they want to feel instead','arc',i)}
+      ${fld('What they believe today',"even if it's wrong",'belief',i)}
+      ${fld('Their blind spot','the specific wrong idea actually blocking them','blindspot',i)}
+      ${fld("Why they'd walk away",'3 to 5 real objections','objections',i,true)}
+      ${fld('Their fear',null,'fear',i)}
+      ${fld("Who else they're eyeing",'name the real alternative','comparison',i)}
+      ${fld("What they'd actually say to themselves",'2 to 3 lines, verbatim-style','dialogue',i,true)}
+      ${fld('The tone that lands with them','urgent / nurturing / direct & no-fluff / warm & encouraging / bold & edgy / data-driven & logical','tone',i)}
+    </div>`;
+  });
+  document.getElementById('crowds-form').innerHTML = html;
+}
+
+function show(v){
+  if(!v || !v.trim()) return '<span class="empty">[not filled in yet]</span>';
+  return `<span class="fillval">${v.replace(/</g,'&lt;').replace(/\\n/g,'<br>')}</span>`;
+}
+
+function render(){
+  document.getElementById('doc-part1').innerHTML = `
+    <p><b>What it is:</b> ${show(o.what)}</p>
+    <p><b>Price:</b> ${show(o.price)}</p>
+    <p><b>What it delivers:</b> ${show(o.delivers)}</p>
+    <p><b>Why you:</b> ${show(o.whyYou)}</p>
+    <p><b>What they get:</b> ${show(o.whatTheyGet)}</p>
+    <p><b>Why not somewhere else:</b> ${show(o.whyNot)}</p>
+    <p><b>Why today:</b> ${show(o.whyToday)}</p>
+    <p><b>Your natural voice:</b> ${show(o.voice)}</p>
+    <p><b>Never-say words:</b> ${show(o.neverSay)}</p>
+  `;
+
+  let p2 = '';
+  let p3 = '';
+  let p4 = '';
+  crowds.forEach((c, i) => {
+    const title = c.name && c.name.trim() ? c.name : '[unnamed]';
+    p2 += `<h3>Crowd ${i+1} — The ${title}</h3>
+      <p><b>Where they are:</b> ${show(c.scene)}</p>
+      <p><b>At 11pm they think:</b> ${show(c.head11pm)}</p>
+      <p><b>The itch:</b> ${show(c.itch)}</p>
+      <p><b>The chase:</b> ${show(c.chase)}</p>
+      <p><b>Their arc:</b> ${show(c.arc)}</p>
+      <p><b>What they believe today:</b> ${show(c.belief)}</p>
+      <p><b>Their blind spot:</b> ${show(c.blindspot)}</p>
+      <p><b>Why they'd walk away:</b> ${show(c.objections)}</p>
+      <p><b>Their fear:</b> ${show(c.fear)}</p>
+      <p><b>Who else they're eyeing:</b> ${show(c.comparison)}</p>
+      <p><b>What they'd say to themselves:</b> ${show(c.dialogue)}</p>
+      <p><b>Tone that lands:</b> ${show(c.tone)}</p>`;
+
+    p3 += `<h3>Crowd ${i+1} Doors</h3>
+      <table><tr><th></th><th>Dread</th><th>Desire</th><th>Belief</th><th>Belonging</th></tr>
+      <tr><td class="rl">Hasn't noticed</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rl">Feels it</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rl">Hunting for fixes</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rl">Knows you exist</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rl">Ready to walk in</td><td></td><td></td><td></td><td></td></tr>
+      </table>`;
+
+    p4 += `<h3>Crowd ${i+1} Battle Cry</h3>
+      <table>
+      <tr><td class="rl">Door they walk through</td><td></td></tr>
+      <tr><td class="rl">Why you</td><td></td></tr>
+      <tr><td class="rl">Your proof</td><td></td></tr>
+      <tr><td class="rl">What they get</td><td></td></tr>
+      <tr><td class="rl">Why not somewhere else</td><td></td></tr>
+      <tr><td class="rl">Why today</td><td></td></tr>
+      <tr><td class="rl">The push (CTA + link)</td><td></td></tr>
+      </table>`;
+  });
+  document.getElementById('doc-part2').innerHTML = p2;
+  document.getElementById('doc-part3').innerHTML = p3;
+  document.getElementById('doc-part4').innerHTML = p4;
+}
+
+function mdVal(v){ return (v && v.trim()) ? v.trim() : '_[not filled in yet]_'; }
+
+function downloadMD(){
+  let md = `# The Coliseum Method — Build Your Arena\n\n*Skooligans Dream MRR 2027 Challenge — Day 5*\n\n---\n\n## Part 1 — The Star of the Show\n\n`;
+  md += `- **What it is:** ${mdVal(o.what)}\n`;
+  md += `- **Price:** ${mdVal(o.price)}\n`;
+  md += `- **What it delivers:** ${mdVal(o.delivers)}\n`;
+  md += `- **Why you:** ${mdVal(o.whyYou)}\n`;
+  md += `- **What they get:** ${mdVal(o.whatTheyGet)}\n`;
+  md += `- **Why not somewhere else:** ${mdVal(o.whyNot)}\n`;
+  md += `- **Why today:** ${mdVal(o.whyToday)}\n`;
+  md += `- **Your natural voice:** ${mdVal(o.voice)}\n`;
+  md += `- **Never-say words:** ${mdVal(o.neverSay)}\n\n---\n\n## Part 2 — Who's in Your Stands\n\n`;
+
+  crowds.forEach((c,i)=>{
+    const title = c.name && c.name.trim() ? c.name : '[unnamed]';
+    md += `### Crowd ${i+1} — The ${title}\n\n`;
+    md += `- **Where they are right now:** ${mdVal(c.scene)}\n`;
+    md += `- **What's in their head at 11pm:** ${mdVal(c.head11pm)}\n`;
+    md += `- **The itch:** ${mdVal(c.itch)}\n`;
+    md += `- **The chase:** ${mdVal(c.chase)}\n`;
+    md += `- **Their arc:** ${mdVal(c.arc)}\n`;
+    md += `- **What they believe today:** ${mdVal(c.belief)}\n`;
+    md += `- **Their blind spot:** ${mdVal(c.blindspot)}\n`;
+    md += `- **Why they'd walk away:** ${mdVal(c.objections)}\n`;
+    md += `- **Their fear:** ${mdVal(c.fear)}\n`;
+    md += `- **Who else they're eyeing:** ${mdVal(c.comparison)}\n`;
+    md += `- **What they'd say to themselves:** ${mdVal(c.dialogue)}\n`;
+    md += `- **Tone that lands with them:** ${mdVal(c.tone)}\n\n`;
+  });
+
+  md += `---\n\n## Part 3 — Your 100 Doors\n\n*Your AI fills this in, one door per box, under 15 words, per crowd.*\n\n`;
+  crowds.forEach((c,i)=>{
+    md += `### Crowd ${i+1} Doors\n\n| | Dread | Desire | Belief | Belonging |\n|---|---|---|---|---|\n`;
+    md += `| Hasn't noticed | | | | |\n| Feels it | | | | |\n| Hunting for fixes | | | | |\n| Knows you exist | | | | |\n| Ready to walk in | | | | |\n\n`;
+  });
+
+  md += `---\n\n## Part 4 — Your Battle Cry\n\n*Your AI fills this in too, one full message per crowd.*\n\n`;
+  crowds.forEach((c,i)=>{
+    md += `### Crowd ${i+1} Battle Cry\n\n`;
+    md += `- **The door they walk through:**\n- **Why you:**\n- **Your proof:**\n- **What they get:**\n- **Why not somewhere else:**\n- **Why today:**\n- **The push (CTA + link):**\n\n`;
+  });
+
+  md += `---\n\n## Part 5 — Feed This to Your AI\n\nPaste this as your message, right after Part 1 and Part 2 above:\n\n`;
+  md += `> I'm using the Coliseum Method: one product, every door. Above is my offer and the crowds in my stands. First, push back with 2 to 3 questions on anything that's thin or vague, especially the objections, the blind spots, and what they'd say to themselves. Once you've got what you need, build Part 3 for each crowd: 5 rows (hasn't noticed, feels it, hunting for fixes, knows you exist, ready to walk in) by 4 columns (dread, desire, belief, belonging), one door under 15 words per box, written for that exact scene, not a general crowd. Only "ready to walk in" gets real urgency, and only if I actually gave you one. Then build one Battle Cry per crowd for Part 4: the door they walk through, why you, your proof, what they get, why not somewhere else, why today, and the push. Never touch my product, my price, or what it delivers, only the door changes. Match each crowd's tone exactly as I described it. Don't invent proof, numbers, or deadlines I didn't give you.\n\n`;
+  md += `---\n\n## Part 6 — Prove you did it\n\nShare one full crowd from Part 2, or your favorite door from Part 3, in the Challenge feed.\n\nLet's go rebel!\n`;
+
+  const blob = new Blob([md], {type:'text/markdown'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'coliseum-method-brief.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function copyPrompt(btn){
+  const text = document.getElementById('ai-prompt-box').innerText.trim();
+  navigator.clipboard.writeText(text).then(()=>{
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(()=>{ btn.textContent = old; }, 1800);
+  });
+}
+
+renderForm();
+render();
+</script>
+</body>
+</html>
