@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Well Planner — Skooligans</title>
+<meta name="claude:search" content="An interactive tool for the Skooligans Dream MRR 2027 Challenge, Day 6, Dig One Well. For each of up to 5 Doors (crowd + hook, carried over from Day 5's Coliseum Method brief), you paste that crowd's profile, whatever you already wrote about them on Day 5 (scene, pain, desire, tone). The tool reads the profile text for behavior signals and recommends where that specific crowd is most likely to be, out of 7 channels (Pinterest, Instagram, TikTok, YouTube, X, Substack, Podcast), since different avatars from the same business can live on different platforms. It then adapts that door's hook into content shaped for that channel's format (pin title/description, Reel hook/caption, TikTok script beats, YouTube title/description, X post, Substack subject/opener, podcast episode title/blurb). Each match can be manually overridden. Download PDF or MD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --p:#f42ba6; --t:#2cb8b0; --l:#c1ff72; --pur:#a855f7; --red:#df1737;
+    --txt:#111827; --txt2:#374151; --txt3:#6b7280; --divd:#e5e7eb;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light;}
+  body{margin:0;font-family:'Poppins',sans-serif;background:#000;color:#fff;}
+  input,button,select,textarea{color:var(--txt);font-family:'Poppins',sans-serif;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 60px;}
+  .hero{text-align:center;padding:34px 16px 22px;}
+  .hero h1{font-weight:800;font-size:32px;letter-spacing:-.5px;margin:0 0 8px;
+    background:linear-gradient(135deg,#f42ba6,#a855f7,#2cb8b0,#c1ff72);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero .sub{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--pur);}
+  .hero p{margin:0;font-size:12px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;}
+  .accent-line{height:2px;background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0,#c1ff72);margin-top:22px;}
+
+  .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(0,0,0,.95);border-bottom:1px solid #1a1a2e;}
+  .topbar .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .topbar .name{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#fff;}
+  .topbar .name img{height:26px;display:block;}
+  .topbar .btns{display:flex;gap:8px;}
+  .btn{border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--t);background:transparent;color:var(--t);transition:transform .15s;}
+  .btn:hover{transform:scale(1.04);}
+  .btn.solid{background:var(--pur);border-color:var(--pur);color:#fff;}
+
+  .card{background:#fff;color:var(--txt);border-radius:20px;padding:20px;margin-top:20px;box-shadow:0 4px 24px rgba(0,0,0,0.45);border:1.5px solid rgba(255,255,255,0.08);}
+  .card .accent-bar{height:4px;margin:-20px -20px 16px;border-radius:20px 20px 0 0;}
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--txt);}
+  .card .kick{font-size:10.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin:0 0 2px;}
+  .card .sub{margin:0 0 16px;font-size:12.5px;color:var(--txt3);line-height:1.5;}
+
+  .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+  .fld span.lbl{font-size:11.5px;color:var(--txt);font-weight:700;}
+  .fld span.hint{font-size:10.5px;color:var(--txt3);font-style:italic;margin-top:-3px;}
+  .fld input, .fld textarea, .fld select{width:100%;border:1.5px solid var(--divd);border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:'Poppins',sans-serif;background:#fff;resize:vertical;}
+  .fld input:focus, .fld textarea:focus, .fld select:focus{outline:none;border-color:var(--t);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}}
+
+  .doorcard{border:1.5px solid var(--divd);border-radius:14px;padding:14px;background:#fafafa;margin-bottom:14px;}
+  .doorcard .dh{font-weight:800;font-size:13px;color:var(--pur);margin-bottom:8px;}
+
+  .genbtn{width:100%;border:none;background:linear-gradient(135deg,#f42ba6,#a855f7);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:14px;cursor:pointer;margin-top:6px;}
+  .genbtn:hover{opacity:.92;}
+
+  .matchbox{background:#f3f4f6;border-left:4px solid var(--l);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--txt2);margin-bottom:10px;}
+  .matchbox select{display:inline-block;width:auto;margin-left:6px;font-size:12px;padding:4px 8px;}
+  .matchbox .weak{display:block;margin-top:4px;font-size:11px;font-style:italic;color:var(--txt3);}
+
+  .adaptblock{border:1.5px solid var(--divd);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff;}
+  .adaptblock h4{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--txt);}
+  .adaptblock .af{margin-bottom:6px;font-size:12.5px;color:var(--txt2);}
+  .adaptblock .af b{color:var(--txt);}
+
+  .doc{display:none;}
+  .doc h1{font-size:26px;margin:0 0 2px;}
+  .doc .dsub{color:var(--p);font-weight:700;margin:0 0 18px;}
+  .doc h2{font-size:16px;margin:22px 0 4px;color:var(--pur);}
+  .doc h3{font-size:13px;margin:14px 0 4px;color:var(--pur);}
+  .doc p{font-size:12.5px;line-height:1.6;color:var(--txt2);margin:4px 0;}
+  .doc .empty{color:#b91c1c;font-style:italic;}
+  .doc hr{border:none;border-top:1.5px solid var(--divd);margin:18px 0;}
+
+  @media print{
+    body{background:#fff;}
+    .topbar, .noprint{display:none !important;}
+    .wrap{max-width:none;padding:0 24px;}
+    .card{display:none;}
+    .hero{display:none;}
+    .doc{display:block !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar noprint">
+  <div class="in">
+    <a class="name" href="https://www.skool.com/skooligans" style="text-decoration:none;">
+      <img src="growth-map-logo.webp" alt="Skooligans">
+      The Well Planner
+    </a>
+    <div class="btns">
+      <button class="btn" onclick="downloadMD()">⬇ Download MD</button>
+      <button class="btn solid" onclick="window.print()">⬇ Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>THE WELL PLANNER</h1>
+    <p class="sub" style="color:#f42ba6;">Upload Your Profile, We'll Tell You Where</p>
+    <p>5 doors &middot; 7 channels &middot; content shaped per crowd</p>
+    <div class="accent-line"></div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="card noprint">
+    <div class="accent-bar" style="background:linear-gradient(to right,#f42ba6,#a855f7,#2cb8b0,#c1ff72);"></div>
+    <p class="kick">How it works</p>
+    <h2>You don't have to know where they are, we read it off their profile</h2>
+    <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--txt2);line-height:1.9;">
+      <li>Drop in your 5 best Doors from yesterday's brief, one crowd each.</li>
+      <li>Paste that crowd's profile too, whatever you already wrote for them on Day 5 (scene, pain, desire, tone, whatever you've got).</li>
+      <li>Hit <b>Match &amp; adapt</b>. We read the profile and recommend where that exact crowd is most likely to be, no guessing required.</li>
+      <li>Every door comes back shaped for its match, a pin, a caption, a script, a subject line.</li>
+      <li>Disagree with a match? Override it, the content reshapes instantly.</li>
+    </ol>
+  </div>
+
+  <!-- DOORS + PROFILES -->
+  <div class="card">
+    <div class="accent-bar" style="background:var(--p);"></div>
+    <p class="kick">Part 1</p>
+    <h2>Your 5 Doors, and Each Crowd's Profile</h2>
+    <p class="sub">You don't need to know their behavior. Just paste what you already wrote about them, we'll figure out the rest.</p>
+    <div id="doors-form"></div>
+  </div>
+
+  <div class="card">
+    <div class="accent-bar" style="background:var(--t);"></div>
+    <button class="genbtn noprint" onclick="matchAndAdapt()">🔍 Match &amp; adapt my doors</button>
+    <div id="results"></div>
+  </div>
+</div>
+
+<!-- PRINT / EXPORT DOCUMENT (hidden on screen, shown on print) -->
+<div class="wrap doc" id="brief-doc">
+  <h1>The Well Planner</h1>
+  <p class="dsub">Upload your profile, we'll tell you where</p>
+  <div id="doc-out"></div>
+</div>
+
+<script>
+const PLATFORMS = ['Pinterest','Instagram','TikTok','YouTube','X','Substack','Podcast'];
+
+const KEYWORDS = {
+  Pinterest: ['plan','planning','idea','ideas','inspiration','someday','dream','future','vision','organize','organise','save for later','recipe','diy','wedding','home','decor','routine','goal','goals','checklist','mood board','research','browsing'],
+  Instagram: ['community','relatable','lifestyle','aesthetic','friend','friends','follow','followers',' dm ','story','stories','selfie','transformation','daily life','behind the scenes','support','connection','relationship','inspire','visual'],
+  TikTok: ['scroll','scrolling','trend','trending','viral','fun','quick','bored','entertain','entertainment','challenge','gen z','genz','young','impulsive','binge','funny','short attention','phone'],
+  YouTube: ['tutorial','how to','learn','learning','review','in-depth','course','step by step','watch','video','explain','deep dive'],
+  X: ['founder','entrepreneur','opinion','opinions','debate','news','industry','thread','hot take','business','startup','build in public','marketer','vocal','outspoken','tech','online business'],
+  Substack: ['read','reader','write','writer','newsletter','essay','thoughtful','reflect','journal','long-form','subscribe','intellectual','overthink'],
+  Podcast: ['listen','listening','commute','commuting','drive','driving','podcast','multitask','multitasking','background noise','cooking','working out','gym','conversation','talk show','long drive','errands']
+};
+
+function newDoor(){ return {crowd:'', door:'', profile:'', channel:'', confident:true}; }
+let doors = [newDoor(),newDoor(),newDoor(),newDoor(),newDoor()];
+
+function renderDoors(){
+  const el = document.getElementById('doors-form');
+  el.innerHTML = doors.map((d,i)=>`
+    <div class="doorcard">
+      <div class="dh">Door ${i+1}</div>
+      <div class="grid2">
+        <div class="fld"><span class="lbl">Crowd</span>
+          <input placeholder="e.g. The Burned Out" value="${d.crowd.replace(/"/g,'&quot;')}" oninput="doors[${i}].crowd=this.value"></div>
+        <div class="fld"><span class="lbl">Door / hook</span>
+          <input placeholder="your hook" value="${d.door.replace(/"/g,'&quot;')}" oninput="doors[${i}].door=this.value"></div>
+      </div>
+      <div class="fld"><span class="lbl">Their profile</span><span class="hint">paste from Day 5: scene, pain, desire, tone, whatever you've got</span>
+        <textarea rows="3" oninput="doors[${i}].profile=this.value">${d.profile}</textarea></div>
+    </div>
+  `).join('');
+}
+renderDoors();
+
+function matchChannel(d){
+  const text = ((d.profile||'') + ' ' + (d.crowd||'')).toLowerCase();
+  const scores = {}; PLATFORMS.forEach(p=>scores[p]=0);
+  PLATFORMS.forEach(p=>{
+    KEYWORDS[p].forEach(kw=>{ if(text.includes(kw)) scores[p]+=1; });
+  });
+  const ranked = PLATFORMS.slice().sort((a,b)=>scores[b]-scores[a]);
+  const top = ranked[0];
+  const confident = scores[top] > 0;
+  return {channel: confident ? top : 'Pinterest', confident};
+}
+
+function adaptForPlatform(platform, door){
+  const hook = door.door.trim();
+  const crowd = (door.crowd.trim() || 'your crowd').toLowerCase();
+  switch(platform){
+    case 'Pinterest': return [
+      ['Pin title', hook],
+      ['Pin description', hook+'. If this is '+crowd+', save this for later.'],
+      ['Image idea', 'A simple graphic with that title text, bold and legible at a glance.']
+    ];
+    case 'Instagram': return [
+      ['First 3 seconds (hook)', hook],
+      ['Caption', hook+'\n\nIf this is you, you already know. Save this, send it to a friend who needs it.'],
+      ['CTA', 'Comment "ME" if this hit home.']
+    ];
+    case 'TikTok': return [
+      ['Hook (say this first, on camera)', hook],
+      ['Beat 2, the tension', 'Why this keeps happening for '+crowd+'.'],
+      ['Beat 3, the payoff', 'What actually fixes it.'],
+      ['On-screen text', hook]
+    ];
+    case 'YouTube': return [
+      ['Title', hook],
+      ['Description opener', hook+' In this video, exactly what that looks like for '+crowd+'.'],
+      ['Thumbnail text', hook.split(' ').slice(0,5).join(' ')]
+    ];
+    case 'X': return [
+      ['Opening line', hook],
+      ['Follow-up', "Here's what that actually looks like for "+crowd+'.'],
+      ['Closer', "If this is you, you're not alone."]
+    ];
+    case 'Substack': return [
+      ['Subject line', hook],
+      ['Opening paragraph', hook+' If that\'s '+crowd+' right now, keep reading.'],
+      ['CTA at the end', 'Reply and tell me if this is you.']
+    ];
+    case 'Podcast': return [
+      ['Episode title', hook],
+      ['Episode blurb', hook+' A conversation for '+crowd+'.'],
+      ['3 talking points', '1. Why this happens. 2. What people usually try first, and why it fails. 3. What actually works.']
+    ];
+  }
+  return [];
+}
+
+function overrideChannel(i, val){
+  doors[i].channel = val;
+  doors[i].confident = true;
+  renderResults();
+}
+
+function matchAndAdapt(){
+  const active = doors.map((d,i)=>({d,i})).filter(o=>o.d.door.trim());
+  if(active.length===0){ alert('Add at least one door first.'); return; }
+  active.forEach(o=>{
+    const r = matchChannel(o.d);
+    o.d.channel = r.channel;
+    o.d.confident = r.confident;
+  });
+  renderResults();
+}
+
+function renderResults(){
+  const active = doors.map((d,i)=>({d,i})).filter(o=>o.d.door.trim() && o.d.channel);
+  const el = document.getElementById('results');
+  if(active.length===0){ el.innerHTML=''; return; }
+  el.innerHTML = active.map(o=>{
+    const d = o.d;
+    const opts = PLATFORMS.map(p=>`<option value="${p}" ${d.channel===p?'selected':''}>${p}</option>`).join('');
+    const fields = adaptForPlatform(d.channel, d);
+    const weak = !d.confident ? '<span class="weak">Profile was too thin to read clearly, add more detail above for a sharper match, or pick manually.</span>' : '';
+    return `
+      <div class="matchbox">Door ${o.i+1} (${d.crowd||'—'}) is most likely on <b>${d.channel}</b>.
+        Not right? <select onchange="overrideChannel(${o.i},this.value)">${opts}</select>
+        ${weak}
+      </div>
+      <div class="adaptblock">
+        <h4>${d.channel} &middot; Door ${o.i+1} &middot; ${d.crowd||'—'}</h4>
+        ${fields.map(f=>`<div class="af"><b>${f[0]}:</b> ${f[1].replace(/\n/g,'<br>')}</div>`).join('')}
+      </div>
+    `;
+  }).join('');
+  renderDoc();
+}
+
+function renderDoc(){
+  const active = doors.map((d,i)=>({d,i})).filter(o=>o.d.door.trim());
+  const el = document.getElementById('doc-out');
+  if(active.length===0){ el.innerHTML = '<p class="empty">[add your doors first]</p>'; return; }
+  el.innerHTML = active.map(o=>{
+    const d = o.d;
+    const ch = d.channel || 'Pinterest';
+    const fields = adaptForPlatform(ch, d);
+    return `<h2>Door ${o.i+1} &middot; ${d.crowd||'—'} &middot; ${ch}</h2>
+      <p><b>Original door:</b> ${d.door}</p>
+      ${fields.map(f=>`<p><b>${f[0]}:</b> ${f[1].replace(/\n/g,' ')}</p>`).join('')}
+      <hr>`;
+  }).join('');
+}
+renderDoc();
+
+function downloadMD(){
+  const active = doors.map((d,i)=>({d,i})).filter(o=>o.d.door.trim());
+  let md = `# The Well Planner\n\nUpload your profile, we'll tell you where\n\n`;
+  if(active.length===0){
+    md += '[add your doors first]\n';
+  } else {
+    active.forEach(o=>{
+      const d = o.d;
+      const ch = d.channel || 'Pinterest';
+      md += `\n## Door ${o.i+1} — ${d.crowd||'—'} — ${ch}\n`;
+      md += `Original door: ${d.door}\n`;
+      adaptForPlatform(ch, d).forEach(f=>{ md += `- ${f[0]}: ${f[1].replace(/\n/g,' ')}\n`; });
+    });
+  }
+  const blob = new Blob([md], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'well-planner.md';
+  a.click();
+}
+</script>
+</body>
+</html>
